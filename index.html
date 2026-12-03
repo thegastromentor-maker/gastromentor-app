@@ -307,13 +307,13 @@ function renderPend(){
   $("acnt").textContent=!pendOk?"No se pudieron cargar las piezas pendientes":(items.length?(items.length+(items.length===1?" pieza pendiente de aprobar":" piezas pendientes de aprobar")):"");
   if(!items.length){$("alist").innerHTML='<div class="list"><div class="empty">'+(pendOk?"No hay nada pendiente de aprobar":"Sin datos todavía")+'</div></div>';return}
   var tx=document.activeElement&&document.activeElement.tagName==="TEXTAREA";if(tx)return;
-  $("alist").innerHTML=items.map(function(p){var L=logoFor(p.r),ty=tipo(p.t),nf=fcount(p.f),names=fnames(p.f);
+  $("alist").innerHTML=items.map(function(p){var L=logoFor(p.r),ty=tipo(p.t),nf=fcount(p.f),names=fnames(p.f),nr=((p.n||"").match(/NO REPETIR/g)||[]).length;
     return '<div class="pc" data-row="'+p.row+'"><div class="ph">'+(L?'<img class="lg" src="'+L.i+'" alt="">':'')+'<div class="tx"><div class="nm">'+esc(L?L.n:p.r)+'</div><div class="ds">'+esc(p.d)+' · '+esc(p.h)+' · '+esc(p.p||"Instagram")+'</div></div><span class="chip" style="background:'+COL[ty]+'">'+esc(tname(p.t))+'</span></div>'
     +(p.e==="revisar_copy"?'<div class="copy" style="margin-bottom:0"><span class="tag">Para revisar</span></div>':'')
     +'<div class="copy">'+(p.c?esc(p.c):'<span style="color:var(--mut)">Sin texto todavía</span>')+'</div>'
     +(nf?'<div class="th" data-f="'+esc(p.f)+'"></div>':'')
     +'<div class="meta">'+(nf?(nf+(nf===1?" archivo":" archivos")+(names?" · "+esc(names):"")):"Sin archivos indicados")+(p.n?' · Nota: '+esc(p.n):'')+' · Fila '+p.row+'</div>'
-    +'<div class="acts"><button class="ok" data-a="ok">Aprobar</button><button class="no" data-a="no">Rechazar</button><button class="ed" data-a="ed">Escribir</button></div></div>'}).join("");loadThumbs()}
+    +(nr>=3?'<div class="copy" style="margin-bottom:0"><span class="tag">Ya van '+nr+' rechazos: pulsa Escribir y pon tú el texto</span></div>':'')+'<div class="acts"><button class="ok" data-a="ok">Aprobar</button>'+(nr>=3?'':'<button class="no" data-a="no">Rechazar</button>')+'<button class="ed" data-a="ed">Escribir</button></div></div>'}).join("");loadThumbs();Array.prototype.forEach.call(document.querySelectorAll(".pc"),function(c){var rw=+c.dataset.row,pp=pend.filter(function(x){return x.row===rw})[0];if(pp&&((pp.n||"").match(/NO REPETIR/g)||[]).length>=3&&!c.querySelector("textarea")){var eb=c.querySelector('button[data-a="ed"]');if(eb)eb.click()}})}
 var thc={};
 function loadThumbs(){var tk=getTok();if(!tk)return;document.querySelectorAll(".th").forEach(function(box){if(box.dataset.done)return;box.dataset.done=1;
   String(box.dataset.f).split(/[\n,;|]+/).map(function(x){return x.trim()}).filter(function(x){return /^[\w-]{15,}$/.test(x)}).forEach(function(id,i){
